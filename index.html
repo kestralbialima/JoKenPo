@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jokenpo Arena Gamer</title>
+    <!-- Fonte Gamer Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00fff2; /* Ciano Neon */
+            --secondary: #ff00ff; /* Magenta Neon */
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a24;
+            --text-light: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 0, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 255, 242, 0.1) 0%, transparent 20%);
+            color: var(--text-light);
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background-color: rgba(26, 26, 36, 0.95);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 242, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 95%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 0px var(--secondary);
+            line-height: 1.5;
+        }
+
+        /* --- Placar --- */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .score-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-box span {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .score-num {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        #p1-score { color: var(--primary); }
+        #p2-score { color: var(--secondary); }
+
+        /* --- Arena de Batalha (Onde as mãos aparecem) --- */
+        .battle-arena {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 280px; 
+            margin-bottom: 2rem;
+            position: relative;
+            padding: 0 20px; 
+        }
+
+        .hand {
+            font-size: 150px; 
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.4)); 
+            line-height: 1; 
+        }
+
+        /* Inverte a mão do oponente para ficarem frente a frente */
+        #machine-hand {
+            transform: scaleX(-1); 
+        }
+
+        /* Animação de Balançar (Shake) */
+        .shake {
+            animation: shakeAnim 0.5s ease-in-out 3;
+        }
+
+        @keyframes shakeAnim {
+            0% { transform: translateY(0) scaleX(1); }
+            25% { transform: translateY(-30px) scaleX(1) rotate(-10deg); }
+            75% { transform: translateY(30px) scaleX(1) rotate(10deg); }
+            100% { transform: translateY(0) scaleX(1); }
+        }
+
+        .shake-inverted {
+            animation: shakeAnimInverted 0.5s ease-in-out 3;
+        }
+
+        @keyframes shakeAnimInverted {
+            0% { transform: translateY(0) scaleX(-1); }
+            25% { transform: translateY(-30px) scaleX(-1) rotate(10deg); } 
+            75% { transform: translateY(30px) scaleX(-1) rotate(-10deg); }
+            100% { transform: translateY(0) scaleX(-1); }
+        }
+
+        /* --- Resultado Texto --- */
+        .result-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1rem;
+            min-height: 1.5em; 
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        /* --- Botões de Controle --- */
+        .controls-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .game-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            font-size: 45px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-btn:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            transform: scale(1.1);
+        }
+
+        .option-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: #555;
+            box-shadow: none;
+        }
+
+        /* --- Modo de Jogo Toggle --- */
+        .mode-switch {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #888;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .mode-btn.active {
+            border-color: var(--secondary);
+            color: var(--secondary);
+            background: rgba(255, 0, 255, 0.1);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+        }
+
+        /* --- Responsividade --- */
+        @media (max-width: 500px) {
+            .hand { font-size: 80px; }
+            .battle-arena { height: 200px; }
+            .option-btn { width: 70px; height: 70px; font-size: 30px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Seleção de Modo -->
+        <div class="mode-switch">
+            <button class="mode-btn active" onclick="setMode('cpu')" id="btn-cpu">1 Jogador (vs CPU)</button>
+            <button class="mode-btn" onclick="setMode('pvp')" id="btn-pvp">2 Jogadores (Local)</button>
+        </div>
+
+        <h1>JO-KEN-PO</h1>
+
+        <div class="scoreboard">
+            <div class="score-box">
+                <span id="p1-label">VOCÊ</span>
+                <div class="score-num" id="score-p1">0</div>
+            </div>
+            <div class="score-box">
+                <span id="p2-label">CPU</span>
+                <div class="score-num" id="score-p2">0</div>
+            </div>
+        </div>
+
+        <div class="battle-arena">
+            <!-- Mão Esquerda (Player 1) -->
+            <div class="hand" id="player-hand">&#x270A;</div> 
+            
+            <div style="font-family: 'Press Start 2P'; color: #555; font-size: 12px;">VS</div>
+            
+            <!-- Mão Direita (Player 2 ou CPU) -->
+            <div class="hand" id="machine-hand">&#x270A;</div>
+        </div>
+
+        <div class="result-text" id="result-message">Escolha sua arma!</div>
+
+        <div class="controls-area">
+            <h3 id="instruction-text" style="font-size: 0.9rem; color: #aaa; margin-bottom: 10px;">Sua vez...</h3>
+            <div class="game-options">
+                <button class="option-btn" onclick="playGame('pedra')" title="Pedra">&#x270A;</button>
+                <button class="option-btn" onclick="playGame('papel')" title="Papel">&#x270B;</button>
+                <button class="option-btn" onclick="playGame('tesoura')" title="Tesoura">&#x270C;</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Variáveis Globais ---
+        const resultText = document.getElementById('result-message');
+        const p1ScoreElem = document.getElementById('score-p1');
+        const p2ScoreElem = document.getElementById('score-p2');
+        const playerHandElem = document.getElementById('player-hand');
+        const machineHandElem = document.getElementById('machine-hand');
+        const instructionText = document.getElementById('instruction-text');
+        const p2Label = document.getElementById('p2-label');
+        const optionBtns = document.querySelectorAll('.option-btn');
+
+        let p1Score = 0;
+        let p2Score = 0;
+        let gameMode = 'cpu'; 
+        let p1Choice = null; 
+        let isAnimating = false;
+
+        const HANDS = {
+            pedra: '&#x270A;',
+            papel: '&#x270B;',
+            tesoura: '&#x270C;'
+        };
+
+        // --- Configuração de Modo ---
+        function setMode(mode) {
+            gameMode = mode;
+            p1Score = 0;
+            p2Score = 0;
+            updateScoreboard();
+            resetBoard();
+            
+            document.getElementById('btn-cpu').classList.toggle('active', mode === 'cpu');
+            document.getElementById('btn-pvp').classList.toggle('active', mode === 'pvp');
+
+            if (mode === 'cpu') {
+                p2Label.innerText = "CPU";
+                instructionText.innerText = "Escolha sua arma...";
+            } else {
+                p2Label.innerText = "JOGADOR 2";
+                instructionText.innerText = "Jogador 1: Escolha (secreto)";
+            }
+        }
+
+        // --- Lógica Principal do Jogo ---
+        function playGame(choice) {
+            if (isAnimating) return;
+
+            if (gameMode === 'cpu') {
+                runRound(choice, computerPlay());
+            } else {
+                handlePvpTurn(choice);
+            }
+        }
+
+        function handlePvpTurn(choice) {
+            if (p1Choice === null) {
+                // --- Turno do Jogador 1 ---
+                p1Choice = choice;
+                
+                // Mensagem atualizada para indicar segredo
+                instructionText.innerText = "Jogada Secreta Guardada! Vez do Jogador 2.";
+                resultText.innerText = "Aguardando Jogador 2...";
+                
+                // CORREÇÃO: Resetar as mãos para Pedra (neutro) imediatamente
+                // Isso esconde a escolha atual E limpa o resultado da rodada anterior
+                playerHandElem.innerHTML = HANDS['pedra'];
+                machineHandElem.innerHTML = HANDS['pedra'];
+                
+                // Feedback visual de confirmação (piscar borda)
+                const container = document.querySelector('.container');
+                container.style.borderColor = 'var(--primary)';
+                setTimeout(() => { container.style.borderColor = 'rgba(255,255,255,0.1)'; }, 300);
+
+            } else {
+                // --- Turno do Jogador 2 ---
+                const p2Choice = choice;
+                instructionText.innerText = "Batalhando...";
+                runRound(p1Choice, p2Choice);
+                p1Choice = null; // Prepara para a próxima rodada
+            }
+        }
+
+        const computerPlay = () => {
+            const choices = ['pedra', 'papel', 'tesoura'];
+            const randomNumber = Math.floor(Math.random() * 3);
+            return choices[randomNumber];
+        }
+
+        // --- Execução da Rodada (Animação + Resultado) ---
+        function runRound(playerChoice, opponentChoice) {
+            isAnimating = true;
+            disableButtons(true);
+
+            // Garante que começa com Pedra para a animação
+            playerHandElem.innerHTML = HANDS['pedra'];
+            machineHandElem.innerHTML = HANDS['pedra'];
+            resultText.innerText = "JO... KEN... PO!";
+
+            playerHandElem.classList.add('shake');
+            machineHandElem.classList.add('shake-inverted');
+
+            setTimeout(() => {
+                playerHandElem.classList.remove('shake');
+                machineHandElem.classList.remove('shake-inverted');
+
+                // Revela as escolhas reais apenas aqui
+                playerHandElem.innerHTML = HANDS[playerChoice];
+                machineHandElem.innerHTML = HANDS[opponentChoice];
+
+                determineWinner(playerChoice, opponentChoice);
+                
+                isAnimating = false;
+                disableButtons(false);
+
+                if (gameMode === 'pvp') {
+                    instructionText.innerText = "Jogador 1: Escolha sua arma";
+                } else {
+                    instructionText.innerText = "Jogue novamente...";
+                }
+
+            }, 1500); 
+        }
+
+        function determineWinner(human, machine) {
+            if (human === machine) {
+                resultText.innerHTML = "<span style='color: #fff'>EMPATE!</span>";
+                resultText.style.textShadow = "none";
+            } else if (
+                (human === 'pedra' && machine === 'tesoura') ||
+                (human === 'papel' && machine === 'pedra') ||
+                (human === 'tesoura' && machine === 'papel')
+            ) {
+                p1Score++;
+                p1ScoreElem.innerHTML = p1Score;
+                resultText.innerHTML = "<span style='color: var(--primary)'>P1 VENCEU!</span>";
+                resultText.style.textShadow = "0 0 10px var(--primary)";
+            } else {
+                p2Score++;
+                p2ScoreElem.innerHTML = p2Score;
+                resultText.innerHTML = "<span style='color: var(--secondary)'>P2 VENCEU!</span>";
+                resultText.style.textShadow = "0 0 10px var(--secondary)";
+            }
+        }
+
+        function disableButtons(disable) {
+            optionBtns.forEach(btn => btn.disabled = disable);
+        }
+
+        function resetBoard() {
+            playerHandElem.innerHTML = HANDS['pedra'];
+            machineHandElem.innerHTML = HANDS['pedra'];
+            resultText.innerText = "Novo Jogo Iniciado";
+            p1Choice = null;
+        }
+
+        function updateScoreboard() {
+            p1ScoreElem.innerText = p1Score;
+            p2ScoreElem.innerText = p2Score;
+        }
+    </script>
+</body>
+</html>
